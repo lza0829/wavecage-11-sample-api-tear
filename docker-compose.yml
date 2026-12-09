@@ -1,0 +1,16 @@
+name: wavecage
+services:
+  backend:
+    build: ./backend
+    ports: ["13040:13040"]
+    volumes:
+      - ./cpp:/workspace/cpp
+      - ./data-run:/workspace/data-run
+    environment:
+      弦笼目录: /workspace
+      求解耗时上限毫秒: "15000"
+      安检耗时上限毫秒: "30000"
+  frontend:
+    build: ./frontend
+    ports: ["8040:80"]
+    depends_on: [backend]

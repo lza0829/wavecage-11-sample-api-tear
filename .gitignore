@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/
+data-run/
+data-smoke/
+data-live/
+*.log
+.DS_Store
+cpp/build/
+frontend/dist/
+*.o
+*.a
+*.so
+*.exe
