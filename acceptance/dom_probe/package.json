@@ -1,0 +1,9 @@
+{
+  "name": "wavecage-acceptance-dom-probe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "jsdom probe that renders the real WaveCage App and audits DOM cells against the API round.",
+  "dependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

@@ -510,3 +510,95 @@ body {
   .foot { grid-column: 1; grid-template-columns: 1fr; }
   .foot section + section { border-left: none; border-top: 1px solid #cfc8bc; }
 }
+
+/* —— 同轮身份与逐点抽样（wavecage-11 修复） —— */
+.string-stage .cap .cap-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.round-badge {
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: #1f5c43;
+  background: #e3f4ec;
+  border: 1px solid #9dceb6;
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  white-space: nowrap;
+}
+
+.cap-count {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.context-warn {
+  margin: 0 0 0.55rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #8a4b12;
+  background: #fdf1e2;
+  border: 1px solid #e6c08a;
+  border-left: 4px solid #d98a2b;
+  border-radius: 3px;
+}
+
+.sample-strip {
+  max-height: 196px;
+  overflow-y: auto;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  padding: 2px;
+}
+
+.sample-strip .sample-cell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0.32rem 0.42rem;
+  font-size: 0.75rem;
+  /* Exact full-precision readings must never be clipped or re-rounded. */
+  overflow: hidden;
+}
+
+.sample-strip .sample-cell[data-context-mismatch="true"] {
+  opacity: 0.55;
+}
+
+.sample-cell .cell-idx {
+  display: block;
+  color: #7a8699;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+}
+
+.sample-cell .cell-val {
+  display: block;
+  font-family: "Syne", "Noto Sans SC", monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-top: 0.1rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-line {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: #cdd7e8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #3a4354;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot pre {
+  max-height: 210px;
+}

@@ -6,8 +6,14 @@ import re
 import subprocess
 import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+
+def now_iso() -> str:
+    """Local ISO-8601 timestamp with millisecond precision (round sampling clock)."""
+    return datetime.now().astimezone().isoformat(timespec="milliseconds")
 
 
 @dataclass
@@ -28,6 +34,10 @@ class WaveWorkspace:
     _last_asan: dict[str, Any] | None = None
     _bin_normal: Path | None = None
     _bin_asan: Path | None = None
+    # Monotonic identity of explicit page-facing bench rounds (推进求解).
+    round_seq: int = 0
+    # Latest explicit bench solve per case, used to pair 净化安检 in the same round.
+    bench_by_case: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.root = Path(self.root)
@@ -36,6 +46,9 @@ class WaveWorkspace:
         self.cpp = self.root / "cpp"
         self.build_n = self.cpp / "build-normal"
         self.build_a = self.cpp / "build-asan"
+        # TTL cache for the source-newest scan (drvfs stats are slow).
+        self._src_newest_cache: float | None = None
+        self._src_newest_at: float = 0.0
 
     def ensure_builds(self) -> dict[str, bool]:
         ok_n = self._cmake_build(self.build_n, asan=False)
@@ -44,12 +57,46 @@ class WaveWorkspace:
         self._bin_asan = self.build_a / "wavecage_run"
         return {"普通编译": ok_n, "净化编译": ok_a}
 
+    def _source_newest_mtime(self) -> float:
+        # Only real source/build-input roots. Scanning the whole cpp tree also
+        # walks build-*/ where CMakeCache.txt and *.cmake are rewritten on every
+        # configure; treating those outputs as "sources" made the binary-vs-source
+        # freshness test fail forever and triggered a full CMake reconfigure on
+        # every request (the self-invalidating rebuild loop).
+        now = time.monotonic()
+        if self._src_newest_cache is not None and now - self._src_newest_at < 10.0:
+            return self._src_newest_cache
+        allowed = {".cpp", ".h", ".hpp", ".c", ".cc", ".txt", ".cmake"}
+        candidates: list[Path] = [self.cpp / "CMakeLists.txt"]
+        for sub in ("apps", "src", "include"):
+            root = self.cpp / sub
+            if root.is_dir():
+                candidates.extend(p for p in root.rglob("*") if p.is_file())
+        newest = 0.0
+        for p in candidates:
+            if p.suffix not in allowed:
+                continue
+            try:
+                newest = max(newest, p.stat().st_mtime)
+            except OSError:
+                pass
+        self._src_newest_cache = newest
+        self._src_newest_at = now
+        return newest
+
     def _cmake_build(self, build_dir: Path, asan: bool) -> bool:
         build_dir.mkdir(parents=True, exist_ok=True)
         bin_path = build_dir / "wavecage_run"
-        if bin_path.exists() and bin_path.stat().st_mtime >= (self.cpp / "CMakeLists.txt").stat().st_mtime:
-            # still rebuild if any src newer — simple always configure once
-            pass
+        # Fast path: the binary is already newer than every source and the build
+        # tree is configured. The original code re-ran configure+build on every
+        # status/solve call, which on a mounted filesystem added ~1 minute of
+        # latency and made the gate lamp lead the sampled cells by a full refresh.
+        if bin_path.exists() and (build_dir / "CMakeCache.txt").exists():
+            try:
+                if bin_path.stat().st_mtime >= self._source_newest_mtime():
+                    return True
+            except OSError:
+                pass
         cmake = [
             "cmake",
             "-S",
@@ -88,13 +135,16 @@ class WaveWorkspace:
             out[k.strip()] = v.strip()
         disp = out.get("位移表", "")
         samples: list[dict[str, Any]] = []
+        full_table: list[float] = []
+        sample_step = 1
         if disp:
-            vals = [float(x) for x in disp.split(",") if x != ""]
-            # sample up to 24 points evenly
-            n = len(vals)
-            step = max(1, n // 24)
-            for i in range(0, n, step):
-                samples.append({"序号": i, "位移": round(vals[i], 8)})
+            full_table = [float(x) for x in disp.split(",") if x != ""]
+            # Sample evenly (the page renders every returned sample, so the
+            # backend keeps a dense but bounded per-round grid).
+            n = len(full_table)
+            sample_step = max(1, n // 24)
+            for i in range(0, n, sample_step):
+                samples.append({"序号": i, "位移": round(full_table[i], 8)})
         yes = lambda s: s == "是"
         return {
             "工况编号": out.get("工况编号", ""),
@@ -117,6 +167,10 @@ class WaveWorkspace:
             "越界写": yes(out.get("越界写", "否")),
             "格点数": int(float(out.get("格点数") or 0)),
             "摘要": out.get("摘要", ""),
+            # Full API displacement table for the round (per-point verification
+            # against the C++ 位移表) plus the evenly sampled grid the page draws.
+            "位移表": full_table,
+            "抽样步长": sample_step,
             "位移抽样": samples,
             "原始退出码": None,
         }
@@ -158,6 +212,7 @@ class WaveWorkspace:
                 "安检净": False,
                 "进程异常": True,
                 "位移抽样": [],
+                "位移表": [],
             }
         except OSError:
             self.stats.process_faults += 1
@@ -172,6 +227,7 @@ class WaveWorkspace:
                 "安检净": False,
                 "进程异常": True,
                 "位移抽样": [],
+                "位移表": [],
             }
 
         ms = (time.perf_counter() - t0) * 1000
@@ -212,16 +268,64 @@ class WaveWorkspace:
 
         return parsed
 
-    def solve(self, case_id: str, time_limit_ms: float) -> dict[str, Any]:
+    def solve(
+        self,
+        case_id: str,
+        time_limit_ms: float,
+        *,
+        bench: bool = True,
+        origin: str | None = None,
+    ) -> dict[str, Any]:
+        """Run one normal-build solve.
+
+        bench=True  -> an explicit page 推进求解 round: mint a monotonic 轮次 id,
+                       sample timestamp and publish it as the pinned last round.
+        bench=False -> a drill-internal solve: still accumulates the solve shift
+                       counter, but never overwrites the page's pinned round.
+        """
         r = self._run_bin(False, case_id, time_limit_ms)
         self.stats.solve_count += 1
         self.stats.last_solve_ms = float(r.get("耗时毫秒") or 0)
-        self._last_solve = r
+        r["采样时刻"] = now_iso()
+        if bench:
+            self.round_seq += 1
+            rid = f"R{self.round_seq:04d}"
+            r["轮次"] = rid
+            r["轮次号"] = self.round_seq
+            self._last_solve = r
+            self.bench_by_case[case_id] = r
+        else:
+            r["轮次"] = None
+            r["归属演练"] = origin or "drill"
         return r
 
-    def asan_run(self, case_id: str, time_limit_ms: float) -> dict[str, Any]:
+    def asan_run(
+        self,
+        case_id: str,
+        time_limit_ms: float,
+        *,
+        bind_round: str | None = None,
+        bench: bool = True,
+        origin: str | None = None,
+    ) -> dict[str, Any]:
+        """Run one ASan build security check.
+
+        bench=True  -> explicit page 净化安检: publish as the latest security
+                       result and bind it to the same-case bench round.
+        bench=False -> drill-internal 安检净跑: counted and returned to the drill
+                       response only; it cannot rewrite the page's security round.
+        """
         r = self._run_bin(True, case_id, time_limit_ms)
         self.stats.asan_count += 1
         self.stats.last_asan_ms = float(r.get("耗时毫秒") or 0)
-        self._last_asan = r
+        r["采样时刻"] = now_iso()
+        if bench:
+            if bind_round is None and self._last_solve and self._last_solve.get("工况编号") == case_id:
+                bind_round = self._last_solve.get("轮次")
+            r["轮次"] = bind_round
+            r["配对工况"] = case_id
+            self._last_asan = r
+        else:
+            r["轮次"] = bind_round
+            r["归属演练"] = origin or "drill"
         return r

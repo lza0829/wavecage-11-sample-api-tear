@@ -1,0 +1,1509 @@
+{
+  "generatedAt": "2026-12-11T10:32:46+08:00",
+  "base": "http://127.0.0.1:13040",
+  "runName": "accept-20261211-101925",
+  "all_ok": false,
+  "checkCount": 156,
+  "failed": [
+    {
+      "route": "UI campaign",
+      "name": "乙路+安检后 DOM 28 点全精确且同轮净态",
+      "ok": false,
+      "detail": {
+        "对账": {
+          "文本": "同轮对账：求解轮次 R0005 ｜ 安检轮次 R0003",
+          "求解轮次": "R0005",
+          "安检轮次": "R0003",
+          "同轮": "false"
+        },
+        "安检值": "净"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "route": "目录",
+      "name": "10 个工况",
+      "ok": true,
+      "detail": {
+        "数量": 10
+      }
+    },
+    {
+      "route": "目录",
+      "name": "工况存在 sine_safe",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "目录",
+      "name": "工况存在 fine_mesh",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "目录",
+      "name": "规定演练存在 drill_compare（对照合取）",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "目录",
+      "name": "规定演练存在 drill_asan_clean（安检净跑）",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "目录",
+      "name": "规定演练存在 drill_stable（稳定比收口）",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "目录",
+      "name": "规定演练存在 drill_energy（能量漂移门）",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "甲路",
+      "name": "POST /api/solve 200 且为修复版（含轮次/全表）",
+      "ok": true,
+      "detail": {
+        "顶层键": [
+          "二范对照误差",
+          "位移抽样",
+          "位移表",
+          "净化编译",
+          "初能量",
+          "原始退出码",
+          "安检净",
+          "安检说明"
+        ]
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "轮次号单调身份存在",
+      "ok": true,
+      "detail": {
+        "轮次": "R0001"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "采样时刻ISO存在",
+      "ok": true,
+      "detail": {
+        "采样时刻": "2026-12-11T10:19:31.168+08:00"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "工况编号正确",
+      "ok": true,
+      "detail": {
+        "实际": "sine_safe"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "接口全位移表点数",
+      "ok": true,
+      "detail": {
+        "点数": 82,
+        "期望": 82
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "接口抽样点数/步长",
+      "ok": true,
+      "detail": {
+        "抽样数": 28,
+        "步长": 3,
+        "期望抽样": 28,
+        "期望步长": 3
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "抽样是全表的确定性等步长子集",
+      "ok": true,
+      "detail": {
+        "步长": 3,
+        "抽样数": 28
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "稳定比数值在门内",
+      "ok": true,
+      "detail": {
+        "稳定比": 0.324,
+        "上限": 1.0,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "能量漂移数值在门内",
+      "ok": true,
+      "detail": {
+        "能量漂移": 0.00362231,
+        "上限": 0.05,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "对照误差数值在门内",
+      "ok": true,
+      "detail": {
+        "最大对照误差": 0.000472569,
+        "上限": 0.003,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "门闩[稳定比]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "门闩[能量漂移]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "门闩[对照误差]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "门闩[求解耗时]合规",
+      "ok": true,
+      "detail": {
+        "后端测量毫秒": 88.95,
+        "上限": 15000.0
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "进程异常门为0",
+      "ok": true,
+      "detail": {
+        "实际": 0
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "求解子进程耗时合规",
+      "ok": true,
+      "detail": {
+        "耗时毫秒": 88.954
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "甲路-推进求解(sine) :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "甲路-推进求解(sine) :: 安检次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "甲路-推进求解(sine) :: 演练次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM逐点文本精确一致(甲路正弦)",
+      "ok": true,
+      "detail": {
+        "期望点数": 28,
+        "dom格数": 28,
+        "文本精确": 28,
+        "data精确": 28,
+        "缺失": []
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM data-位移逐点钩子精确(甲路正弦)",
+      "ok": true,
+      "detail": {
+        "data精确": 28
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM轮次钉住(甲路正弦)",
+      "ok": true,
+      "detail": {
+        "期望轮次": "R0001",
+        "实际": "R0001"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM工况钉住(甲路正弦)",
+      "ok": true,
+      "detail": {
+        "期望工况": "sine_safe",
+        "实际": "sine_safe"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM轮次徽标可见(甲路正弦)",
+      "ok": true,
+      "detail": {
+        "徽标": {
+          "文本": "轮次 R0001｜2026-12-11T10:19:31.168+08:00｜正弦安全弦（sine_safe）",
+          "轮次": "R0001",
+          "时刻": "2026-12-11T10:19:31.168+08:00"
+        }
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM闸列灯[稳定比]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM闸列灯[能量漂移]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM闸列灯[对照误差]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "DOM闸列灯[求解耗时]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "摘要携带本轮轮次",
+      "ok": true,
+      "detail": {
+        "export轮次": "R0001"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "摘要携带采样时刻",
+      "ok": true,
+      "detail": {
+        "时刻": "2026-12-11T10:19:31.168+08:00"
+      }
+    },
+    {
+      "route": "甲路",
+      "name": "摘要携带工况标题",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "甲路",
+      "name": "摘要逐点引用本轮全部抽样",
+      "ok": true,
+      "detail": {
+        "摘要点数": 28,
+        "抽样点数": 28,
+        "不一致": []
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "1. drill_compare 对照合取 演练通过",
+      "ok": true,
+      "detail": {
+        "核对": [
+          {
+            "项": "总通过",
+            "通过": true
+          }
+        ],
+        "http毫秒": 2195
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练1-对照合取 :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练1-对照合取 :: 安检次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练1-对照合取 :: 演练次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "2. drill_asan_clean 安检净跑 演练通过",
+      "ok": true,
+      "detail": {
+        "核对": [
+          {
+            "项": "总通过",
+            "通过": true
+          },
+          {
+            "项": "安检净",
+            "通过": true
+          }
+        ],
+        "http毫秒": 397
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "drill_asan_clean 真净化净态",
+      "ok": true,
+      "detail": {
+        "安检净": true,
+        "说明": "内存安检未报非法访问",
+        "耗时毫秒": 210.816
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "ASan 耗时合规",
+      "ok": true,
+      "detail": {
+        "耗时毫秒": 210.816
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练2-安检净跑 :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练2-安检净跑 :: 安检次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练2-安检净跑 :: 演练次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "3. drill_stable 稳定比收口 演练通过",
+      "ok": true,
+      "detail": {
+        "核对": [
+          {
+            "项": "总通过",
+            "通过": true
+          }
+        ],
+        "http毫秒": 1193
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练3-稳定比收口 :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练3-稳定比收口 :: 安检次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练3-稳定比收口 :: 演练次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "4. drill_energy 能量漂移门 演练通过",
+      "ok": true,
+      "detail": {
+        "核对": [
+          {
+            "项": "总通过",
+            "通过": true
+          }
+        ],
+        "http毫秒": 10483
+      }
+    },
+    {
+      "route": "演练顺序",
+      "name": "drill_energy 为 fine_mesh 且能量门过",
+      "ok": true,
+      "detail": {
+        "能量漂移": 0.00297491
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练4-能量漂移门 :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练4-能量漂移门 :: 安检次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "演练4-能量漂移门 :: 演练次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "演练隔离",
+      "name": "四演练后 /api/last 仍钉住甲路轮次",
+      "ok": true,
+      "detail": {
+        "钉住轮次": "R0001",
+        "工况": "sine_safe"
+      }
+    },
+    {
+      "route": "演练隔离",
+      "name": "DOM逐点文本精确一致(演练后甲路)",
+      "ok": true,
+      "detail": {
+        "期望点数": 28,
+        "dom格数": 28,
+        "文本精确": 28,
+        "data精确": 28,
+        "缺失": []
+      }
+    },
+    {
+      "route": "演练隔离",
+      "name": "DOM data-位移逐点钩子精确(演练后甲路)",
+      "ok": true,
+      "detail": {
+        "data精确": 28
+      }
+    },
+    {
+      "route": "演练隔离",
+      "name": "DOM轮次钉住(演练后甲路)",
+      "ok": true,
+      "detail": {
+        "期望轮次": "R0001",
+        "实际": "R0001"
+      }
+    },
+    {
+      "route": "演练隔离",
+      "name": "DOM工况钉住(演练后甲路)",
+      "ok": true,
+      "detail": {
+        "期望工况": "sine_safe",
+        "实际": "sine_safe"
+      }
+    },
+    {
+      "route": "演练隔离",
+      "name": "DOM轮次徽标可见(演练后甲路)",
+      "ok": true,
+      "detail": {
+        "徽标": {
+          "文本": "轮次 R0001｜2026-12-11T10:19:31.168+08:00｜正弦安全弦（sine_safe）",
+          "轮次": "R0001",
+          "时刻": "2026-12-11T10:19:31.168+08:00"
+        }
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "开场读取弦床抽样与当前钉住轮逐点一致",
+      "ok": true,
+      "detail": {
+        "审计": 28,
+        "data": 28
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "轮次号单调身份存在",
+      "ok": true,
+      "detail": {
+        "轮次": "R0002"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "采样时刻ISO存在",
+      "ok": true,
+      "detail": {
+        "采样时刻": "2026-12-11T10:22:01.390+08:00"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "工况编号正确",
+      "ok": true,
+      "detail": {
+        "实际": "sine_safe"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "接口全位移表点数",
+      "ok": true,
+      "detail": {
+        "点数": 82,
+        "期望": 82
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "接口抽样点数/步长",
+      "ok": true,
+      "detail": {
+        "抽样数": 28,
+        "步长": 3,
+        "期望抽样": 28,
+        "期望步长": 3
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "抽样是全表的确定性等步长子集",
+      "ok": true,
+      "detail": {
+        "步长": 3,
+        "抽样数": 28
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "稳定比数值在门内",
+      "ok": true,
+      "detail": {
+        "稳定比": 0.324,
+        "上限": 1.0,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "能量漂移数值在门内",
+      "ok": true,
+      "detail": {
+        "能量漂移": 0.00362231,
+        "上限": 0.05,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "对照误差数值在门内",
+      "ok": true,
+      "detail": {
+        "最大对照误差": 0.000472569,
+        "上限": 0.003,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "门闩[稳定比]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "门闩[能量漂移]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "门闩[对照误差]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "门闩[求解耗时]合规",
+      "ok": true,
+      "detail": {
+        "后端测量毫秒": 184.18,
+        "上限": 15000.0
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "进程异常门为0",
+      "ok": true,
+      "detail": {
+        "实际": 0
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "求解子进程耗时合规",
+      "ok": true,
+      "detail": {
+        "耗时毫秒": 184.182
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "乙路轮次晚于甲路轮次（时间错开）",
+      "ok": true,
+      "detail": {
+        "甲": "R0001",
+        "乙": "R0002"
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "乙路-推进求解(sine) :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "乙路-推进求解(sine) :: 安检次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "乙路-推进求解(sine) :: 演练次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM逐点文本精确一致(乙路正弦)",
+      "ok": true,
+      "detail": {
+        "期望点数": 28,
+        "dom格数": 28,
+        "文本精确": 28,
+        "data精确": 28,
+        "缺失": []
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM data-位移逐点钩子精确(乙路正弦)",
+      "ok": true,
+      "detail": {
+        "data精确": 28
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM轮次钉住(乙路正弦)",
+      "ok": true,
+      "detail": {
+        "期望轮次": "R0002",
+        "实际": "R0002"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM工况钉住(乙路正弦)",
+      "ok": true,
+      "detail": {
+        "期望工况": "sine_safe",
+        "实际": "sine_safe"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM轮次徽标可见(乙路正弦)",
+      "ok": true,
+      "detail": {
+        "徽标": {
+          "文本": "轮次 R0002｜2026-12-11T10:22:01.390+08:00｜正弦安全弦（sine_safe）",
+          "轮次": "R0002",
+          "时刻": "2026-12-11T10:22:01.390+08:00"
+        }
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM闸列灯[稳定比]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM闸列灯[能量漂移]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM闸列灯[对照误差]为过",
+      "ok": true,
+      "detail": {
+        "灯": "过"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "摘要携带本轮轮次",
+      "ok": true,
+      "detail": {
+        "export轮次": "R0002"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "摘要携带采样时刻",
+      "ok": true,
+      "detail": {
+        "时刻": "2026-12-11T10:22:01.390+08:00"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "摘要携带工况标题",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "乙路",
+      "name": "摘要逐点引用本轮全部抽样",
+      "ok": true,
+      "detail": {
+        "摘要点数": 28,
+        "抽样点数": 28,
+        "不一致": []
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "净化安检为净态",
+      "ok": true,
+      "detail": {
+        "说明": "内存安检未报非法访问",
+        "耗时毫秒": 723.835
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "安检耗时合规",
+      "ok": true,
+      "detail": {
+        "耗时毫秒": 723.835,
+        "http毫秒": 1113
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "安检与乙路求解同轮绑定",
+      "ok": true,
+      "detail": {
+        "对账": {
+          "求解轮次": "R0002",
+          "安检轮次": "R0002",
+          "同轮": true,
+          "求解工况": "sine_safe",
+          "安检工况": "sine_safe"
+        }
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "门闩[内存安检]净且通过",
+      "ok": true,
+      "detail": {
+        "闸": {
+          "通过": true,
+          "实际": "净",
+          "说明": "净化编译下不得非法访问"
+        }
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "乙路-净化安检(sine) :: 求解次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "乙路-净化安检(sine) :: 安检次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "乙路-净化安检(sine) :: 演练次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM同轮对账行=true 且内存安检净态(值=净/灯=过/牌ok)",
+      "ok": true,
+      "detail": {
+        "对账行": {
+          "文本": "同轮对账：求解轮次 R0002 ｜ 安检轮次 R0002 ｜ 同轮闭合",
+          "求解轮次": "R0002",
+          "安检轮次": "R0002",
+          "同轮": "true"
+        },
+        "安检灯": "过",
+        "安检值": "净",
+        "牌类": "meter ok"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM逐点文本精确一致(乙路安检后)",
+      "ok": true,
+      "detail": {
+        "期望点数": 28,
+        "dom格数": 28,
+        "文本精确": 28,
+        "data精确": 28,
+        "缺失": []
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM data-位移逐点钩子精确(乙路安检后)",
+      "ok": true,
+      "detail": {
+        "data精确": 28
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM轮次钉住(乙路安检后)",
+      "ok": true,
+      "detail": {
+        "期望轮次": "R0002",
+        "实际": "R0002"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM工况钉住(乙路安检后)",
+      "ok": true,
+      "detail": {
+        "期望工况": "sine_safe",
+        "实际": "sine_safe"
+      }
+    },
+    {
+      "route": "乙路",
+      "name": "DOM轮次徽标可见(乙路安检后)",
+      "ok": true,
+      "detail": {
+        "徽标": {
+          "文本": "轮次 R0002｜2026-12-11T10:22:01.390+08:00｜正弦安全弦（sine_safe）",
+          "轮次": "R0002",
+          "时刻": "2026-12-11T10:22:01.390+08:00"
+        }
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "轮次号单调身份存在",
+      "ok": true,
+      "detail": {
+        "轮次": "R0003"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "采样时刻ISO存在",
+      "ok": true,
+      "detail": {
+        "采样时刻": "2026-12-11T10:23:34.159+08:00"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "工况编号正确",
+      "ok": true,
+      "detail": {
+        "实际": "fine_mesh"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "接口全位移表点数",
+      "ok": true,
+      "detail": {
+        "点数": 162,
+        "期望": 162
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "接口抽样点数/步长",
+      "ok": true,
+      "detail": {
+        "抽样数": 27,
+        "步长": 6,
+        "期望抽样": 27,
+        "期望步长": 6
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "抽样是全表的确定性等步长子集",
+      "ok": true,
+      "detail": {
+        "步长": 6,
+        "抽样数": 27
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "稳定比数值在门内",
+      "ok": true,
+      "detail": {
+        "稳定比": 0.322,
+        "上限": 1.0,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "能量漂移数值在门内",
+      "ok": true,
+      "detail": {
+        "能量漂移": 0.00297491,
+        "上限": 0.04,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "对照误差数值在门内",
+      "ok": true,
+      "detail": {
+        "最大对照误差": 0.000126529,
+        "上限": 0.002,
+        "服务判定": true
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "门闩[稳定比]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "门闩[能量漂移]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "门闩[对照误差]通过",
+      "ok": true,
+      "detail": {
+        "门闩": true,
+        "结果字段": true
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "门闩[求解耗时]合规",
+      "ok": true,
+      "detail": {
+        "后端测量毫秒": 384.58,
+        "上限": 15000.0
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "进程异常门为0",
+      "ok": true,
+      "detail": {
+        "实际": 0
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "求解子进程耗时合规",
+      "ok": true,
+      "detail": {
+        "耗时毫秒": 384.579
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "细网格-推进求解 :: 求解次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "细网格-推进求解 :: 安检次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "细网格-推进求解 :: 演练次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "摘要携带本轮轮次",
+      "ok": true,
+      "detail": {
+        "export轮次": "R0003"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "摘要携带采样时刻",
+      "ok": true,
+      "detail": {
+        "时刻": "2026-12-11T10:23:34.159+08:00"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "摘要携带工况标题",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "route": "细网格",
+      "name": "摘要逐点引用本轮全部抽样",
+      "ok": true,
+      "detail": {
+        "摘要点数": 27,
+        "抽样点数": 27,
+        "不一致": []
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "DOM逐点文本精确一致(细网格默认选中sine(警示态))",
+      "ok": true,
+      "detail": {
+        "期望点数": 27,
+        "dom格数": 27,
+        "文本精确": 27,
+        "data精确": 27,
+        "缺失": []
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "DOM data-位移逐点钩子精确(细网格默认选中sine(警示态))",
+      "ok": true,
+      "detail": {
+        "data精确": 27
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "DOM轮次钉住(细网格默认选中sine(警示态))",
+      "ok": true,
+      "detail": {
+        "期望轮次": "R0003",
+        "实际": "R0003"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "DOM工况钉住(细网格默认选中sine(警示态))",
+      "ok": true,
+      "detail": {
+        "期望工况": "fine_mesh",
+        "实际": "fine_mesh"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "DOM轮次徽标可见(细网格默认选中sine(警示态))",
+      "ok": true,
+      "detail": {
+        "徽标": {
+          "文本": "轮次 R0003｜2026-12-11T10:23:34.159+08:00｜细网格弦（fine_mesh）",
+          "轮次": "R0003",
+          "时刻": "2026-12-11T10:23:34.159+08:00"
+        }
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "选切上下文不一致时显示陈旧警示",
+      "ok": true,
+      "detail": {
+        "mismatch": "true",
+        "警示": "弦册当前选中「正弦安全弦（sine_safe）」，弦床仍属轮次 R0003 的「细网格弦（fine_mesh）」旧轮廓。陈旧抽样不得冒充新波形——请点「推进求解」 为当前弦生成同轮抽样。"
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "细网格净化安检净态",
+      "ok": true,
+      "detail": {
+        "说明": "内存安检未报非法访问",
+        "耗时毫秒": 674.363
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "细网格安检同轮绑定",
+      "ok": true,
+      "detail": {
+        "对账": {
+          "求解轮次": "R0003",
+          "安检轮次": "R0003",
+          "同轮": true,
+          "求解工况": "fine_mesh",
+          "安检工况": "fine_mesh"
+        }
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "细网格-净化安检 :: 求解次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "细网格-净化安检 :: 安检次数 +1",
+      "ok": true,
+      "detail": {
+        "增量": 1,
+        "期望": 1
+      }
+    },
+    {
+      "route": "班次计数",
+      "name": "细网格-净化安检 :: 演练次数 +0",
+      "ok": true,
+      "detail": {
+        "增量": 0,
+        "期望": 0
+      }
+    },
+    {
+      "route": "细网格",
+      "name": "细网格DOM同轮+安检净态",
+      "ok": true,
+      "detail": {
+        "对账行": {
+          "文本": "同轮对账：求解轮次 R0003 ｜ 安检轮次 R0003 ｜ 同轮闭合",
+          "求解轮次": "R0003",
+          "安检轮次": "R0003",
+          "同轮": "true"
+        },
+        "安检灯": "过",
+        "安检值": "净"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "campaign 探针 ok=true",
+      "ok": true,
+      "detail": {
+        "error": null
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "甲路真实点击 DOM 28 点全精确",
+      "ok": true,
+      "detail": {
+        "审计": 28
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_compare 真实UI通过",
+      "ok": true,
+      "detail": {
+        "文本": "「对照合取」通过"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_compare 未移动钉住轮次",
+      "ok": true,
+      "detail": {
+        "钉住": {
+          "轮次": "R0004",
+          "工况编号": "sine_safe",
+          "抽样数": 28,
+          "安检轮次": "R0003"
+        },
+        "甲路轮次": "R0004"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_asan_clean 真实UI通过",
+      "ok": true,
+      "detail": {
+        "文本": "「安检净跑」通过"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_asan_clean 未移动钉住轮次",
+      "ok": true,
+      "detail": {
+        "钉住": {
+          "轮次": "R0004",
+          "工况编号": "sine_safe",
+          "抽样数": 28,
+          "安检轮次": "R0003"
+        },
+        "甲路轮次": "R0004"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_stable 真实UI通过",
+      "ok": true,
+      "detail": {
+        "文本": "「稳定比收口」通过"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_stable 未移动钉住轮次",
+      "ok": true,
+      "detail": {
+        "钉住": {
+          "轮次": "R0004",
+          "工况编号": "sine_safe",
+          "抽样数": 28,
+          "安检轮次": "R0003"
+        },
+        "甲路轮次": "R0004"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_energy 真实UI通过",
+      "ok": true,
+      "detail": {
+        "文本": "「能量漂移门」通过"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "演练 drill_energy 未移动钉住轮次",
+      "ok": true,
+      "detail": {
+        "钉住": {
+          "轮次": "R0004",
+          "工况编号": "sine_safe",
+          "抽样数": 28,
+          "安检轮次": "R0003"
+        },
+        "甲路轮次": "R0004"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "乙路+安检后 DOM 28 点全精确且同轮净态",
+      "ok": false,
+      "detail": {
+        "对账": {
+          "文本": "同轮对账：求解轮次 R0005 ｜ 安检轮次 R0003",
+          "求解轮次": "R0005",
+          "安检轮次": "R0003",
+          "同轮": "false"
+        },
+        "安检值": "净"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "邻工况切换先见陈旧警示",
+      "ok": true,
+      "detail": {
+        "警示": "弦册当前选中「细网格弦（fine_mesh）」，弦床仍属轮次 R0005 的「正弦安全弦（sine_safe）」旧轮廓。陈旧抽样不得冒充新波形——请点「推进求解」 为当前弦生成同轮抽样。"
+      }
+    },
+    {
+      "route": "UI campaign",
+      "name": "细网格推进后 DOM 27 点全精确+安检净",
+      "ok": true,
+      "detail": {
+        "审计": 27,
+        "安检值": "净"
+      }
+    }
+  ],
+  "log": [
+    "node read rc=0 39206ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-A-sine.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-A-sine.json ok= true",
+    "node read rc=0 27635ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-A-after-drills.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-A-after-drills.json ok= true",
+    "node read rc=0 9273ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-B-opening.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-B-opening.json ok= true",
+    "node read rc=0 22386ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-B-sine.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-B-sine.json ok= true",
+    "node read rc=0 40488ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-B-asan.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-B-asan.json ok= true",
+    "node read rc=0 155216ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-F-fine.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-F-fine.json ok= true",
+    "node read rc=0 78973ms out=/workspace/archives/runs/accept-20261211-101925/dom/read-F-asan.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/dom/read-F-asan.json ok= true",
+    "node campaign rc=0 272776ms out=/workspace/archives/runs/accept-20261211-101925/ui-campaign.json",
+    "WROTE /workspace/archives/runs/accept-20261211-101925/ui-campaign.json ok= true"
+  ]
+}

@@ -40,8 +40,15 @@ class DrillBody(BaseModel):
 
 
 def _gates(solve: dict[str, Any] | None, asan: dict[str, Any] | None) -> dict[str, Any]:
-    s = solve or ws._last_solve or {}
-    a = asan if asan is not None else ws._last_asan
+    """Aggregate the gate column for ONE paired round.
+
+    The two arguments must belong to the same bench round. Callers that read the
+    workspace singleton (``/api/last``) pass ``ws._last_solve`` /
+    ``ws._last_asan`` explicitly; drill responses pass their own internal runs so
+    a side drill can never pair its verdict with the page's pinned round.
+    """
+    s = solve or {}
+    a = asan
     faults = ws.stats.process_faults
     solve_ms = float(s.get("耗时毫秒") or 0)
     asan_ms = float((a or {}).get("耗时毫秒") or 0) if a else 0.0
@@ -88,6 +95,26 @@ def _gates(solve: dict[str, Any] | None, asan: dict[str, Any] | None) -> dict[st
     }
 
 
+def _round_reconcile(solve: dict[str, Any] | None, asan: dict[str, Any] | None) -> dict[str, Any]:
+    sr = (solve or {}).get("轮次")
+    ar = (asan or {}).get("轮次")
+    return {
+        "求解轮次": sr,
+        "安检轮次": ar,
+        "同轮": bool(sr and ar and sr == ar),
+        "求解工况": (solve or {}).get("工况编号"),
+        "安检工况": (asan or {}).get("工况编号") or (asan or {}).get("配对工况"),
+    }
+
+
+def _shift_counts() -> dict[str, int]:
+    return {
+        "求解次数": ws.stats.solve_count,
+        "安检次数": ws.stats.asan_count,
+        "演练次数": ws.stats.drill_count,
+    }
+
+
 @app.on_event("startup")
 def _startup() -> None:
     ws.ensure_builds()
@@ -129,11 +156,8 @@ def solve(body: CaseBody):
     return {
         "结果": r,
         "门闩": _gates(r, None),
-        "班次": {
-            "求解次数": ws.stats.solve_count,
-            "安检次数": ws.stats.asan_count,
-            "演练次数": ws.stats.drill_count,
-        },
+        "轮次对账": _round_reconcile(r, None),
+        "班次": _shift_counts(),
     }
 
 
@@ -142,15 +166,18 @@ def asan(body: CaseBody):
     ids = {c["编号"] for c in CASES}
     if body.编号 not in ids:
         raise HTTPException(400, "未知工况")
-    r = ws.asan_run(body.编号, ASAN_MS_LIMIT)
+    # Pair the security check with the latest explicit bench round OF THE SAME
+    # CASE, so a different case's old table can never be stamped as this round.
+    bench = ws.bench_by_case.get(body.编号)
+    if bench is None and ws._last_solve and ws._last_solve.get("工况编号") == body.编号:
+        bench = ws._last_solve
+    bind_round = bench.get("轮次") if bench else None
+    r = ws.asan_run(body.编号, ASAN_MS_LIMIT, bind_round=bind_round, bench=True)
     return {
         "结果": r,
-        "门闩": _gates(ws._last_solve, r),
-        "班次": {
-            "求解次数": ws.stats.solve_count,
-            "安检次数": ws.stats.asan_count,
-            "演练次数": ws.stats.drill_count,
-        },
+        "门闩": _gates(bench, r),
+        "轮次对账": _round_reconcile(bench, r),
+        "班次": _shift_counts(),
     }
 
 
@@ -160,10 +187,14 @@ def drill(body: DrillBody):
     if not d:
         raise HTTPException(400, "未知演练")
     case_id = d["工况"]
-    solve_r = ws.solve(case_id, SOLVE_MS_LIMIT)
+    # Drill-internal runs accumulate shift counters but stay inside the drill
+    # response: they must not rewrite the page's pinned bench round / summary.
+    solve_r = ws.solve(case_id, SOLVE_MS_LIMIT, bench=False, origin=d["编号"])
     asan_r = None
     if d.get("要安检"):
-        asan_r = ws.asan_run(case_id, ASAN_MS_LIMIT)
+        asan_r = ws.asan_run(
+            case_id, ASAN_MS_LIMIT, bench=False, origin=d["编号"]
+        )
     ws.stats.drill_count += 1
 
     checks = []
@@ -182,11 +213,8 @@ def drill(body: DrillBody):
         "核对": [{"项": k, "通过": v} for k, v in checks],
         "演练通过": passed,
         "门闩": _gates(solve_r, asan_r),
-        "班次": {
-            "求解次数": ws.stats.solve_count,
-            "安检次数": ws.stats.asan_count,
-            "演练次数": ws.stats.drill_count,
-        },
+        "轮次对账": _round_reconcile(solve_r, asan_r),
+        "班次": _shift_counts(),
     }
 
 
@@ -196,6 +224,8 @@ def last():
         "最近求解": ws._last_solve,
         "最近安检": ws._last_asan,
         "门闩": _gates(ws._last_solve, ws._last_asan),
+        "轮次对账": _round_reconcile(ws._last_solve, ws._last_asan),
+        "班次": _shift_counts(),
     }
 
 
@@ -203,15 +233,25 @@ def last():
 def export():
     s = ws._last_solve or {}
     a = ws._last_asan or {}
+    samples = s.get("位移抽样") or []
+    round_id = s.get("轮次") or "（尚未推进轮次）"
+    ts = s.get("采样时刻") or "—"
+    point_tokens = " ".join(f"#{p.get('序号')}={p.get('位移')}" for p in samples)
+    reconcile = _round_reconcile(ws._last_solve, ws._last_asan)
     lines = [
-        f"弦况摘要",
-        f"工况：{s.get('工况标题') or '（尚未求解）'}",
+        "弦况摘要",
+        f"轮次：{round_id}　采样时刻：{ts}",
+        f"工况：{s.get('工况标题') or '（尚未求解）'}（{s.get('工况编号') or '—'}）",
         f"总通过：{'是' if s.get('总通过') else '否'}",
         f"稳定比：{s.get('稳定比')}（{'过' if s.get('稳定比通过') else '红'}）",
         f"能量漂移：{s.get('能量漂移')}（{'过' if s.get('能量通过') else '红'}）",
         f"最大对照误差：{s.get('最大对照误差')}（{'过' if s.get('对照通过') else '红'}）",
-        f"安检：{a.get('安检说明') or '未跑'}",
+        f"求解耗时：{s.get('耗时毫秒')} ms（门限 {SOLVE_MS_LIMIT:g} ms）",
+        f"净化安检：{a.get('安检说明') or '未跑'}",
+        f"安检轮次：{a.get('轮次') or '—'}（与求解轮次{'同轮' if reconcile['同轮'] else '未同轮/未跑'}）",
+        f"格点抽样：共 {len(samples)} 点，与弦床抽样格、接口位移抽样同轮逐点一致",
+        point_tokens,
         f"摘要：{s.get('摘要') or ''}",
-        f"求解次数：{ws.stats.solve_count}；安检次数：{ws.stats.asan_count}；演练次数：{ws.stats.drill_count}",
+        f"班次计数：求解 {ws.stats.solve_count}；安检 {ws.stats.asan_count}；演练 {ws.stats.drill_count}",
     ]
-    return {"文本": "\n".join(lines), "行": lines}
+    return {"文本": "\n".join(lines), "行": lines, "轮次": s.get("轮次"), "采样时刻": s.get("采样时刻")}

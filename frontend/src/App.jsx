@@ -27,7 +27,7 @@ function Meter({ title, value, ok, ratio }) {
   const cls = ["meter", ok == null ? "idle" : ok ? "ok" : "bad"].join(" ");
   const width = Math.max(0, Math.min(100, (ratio ?? (ok ? 1 : 0.15)) * 100));
   return (
-    <div className={cls}>
+    <div className={cls} data-gate={title}>
       <div className="lab-row">
         <span>{title}</span>
         <Lamp ok={ok} />
@@ -73,10 +73,23 @@ export default function App() {
   const samples = solve?.位移抽样 || [];
   const path = useMemo(() => wavePath(samples), [samples]);
 
+  // Round identity pins the five surfaces (cells / API table / gates / summary /
+  // counters) to one 轮次. A selected case that differs from the pinned round is
+  // an explicit stale-context state, never silently presented as the new outline.
+  // Round identity pins the five surfaces (cells / API table / gates / summary /
+  // counters) to one 轮次.
+  const roundId = solve?.轮次 || null;
+  const roundTs = solve?.采样时刻 || null;
+
   const currentCase = useMemo(
     () => (catalog.工况 || []).find((c) => c.编号 === caseId),
     [catalog, caseId],
   );
+
+  // A selected case that differs from the pinned round is an explicit stale
+  // context state, never silently presented as the new waveform outline.
+  const contextMismatch =
+    !!solve && !!currentCase && solve.工况编号 && solve.工况编号 !== caseId;
 
   const refresh = useCallback(async () => {
     setErr("");
@@ -105,7 +118,10 @@ export default function App() {
         method: "POST",
         body: JSON.stringify({ 编号: caseId }),
       });
+      // Pin the freshly advanced round immediately: the cells and lamps render
+      // the exact response round instead of waiting on the aggregate refresh.
       setGates(r.门闩);
+      setLast((prev) => ({ ...(prev || {}), 最近求解: r.结果, 门闩: r.门闩 }));
       await refresh();
     } catch (e) {
       setErr(String(e.message || e));
@@ -123,6 +139,11 @@ export default function App() {
         body: JSON.stringify({ 编号: caseId }),
       });
       setGates(r.门闩);
+      setLast((prev) =>
+        prev
+          ? { ...prev, 最近安检: r.结果, 门闩: r.门闩 }
+          : { 最近安检: r.结果, 门闩: r.门闩 },
+      );
       await refresh();
     } catch (e) {
       setErr(String(e.message || e));
@@ -139,8 +160,9 @@ export default function App() {
         method: "POST",
         body: JSON.stringify({ 编号: drillId }),
       });
+      // A side drill reports its own 核对/裁决 in the drill panel only. It has
+      // no authority to replace the bench round, the gate column or the summary.
       setDrillResult(r);
-      setGates(r.门闩);
       await refresh();
     } catch (e) {
       setErr(String(e.message || e));
@@ -228,11 +250,34 @@ export default function App() {
 
         {err ? <div className="err">{err}</div> : null}
 
-        <div className="string-stage">
+        <div
+          className="string-stage"
+          data-round={roundId || ""}
+          data-case={solve?.工况编号 || ""}
+          data-context-mismatch={contextMismatch ? "true" : "false"}
+        >
           <div className="cap">
-            <span>弦床 · 位移轮廓</span>
-            <span>{solve ? `格点抽样 ${samples.length}` : "尚未推进"}</span>
+            <span className="cap-title">
+              弦床 · 位移轮廓
+              {roundId ? (
+                <em className="round-badge" data-round-badge={roundId} data-round-ts={roundTs || ""}>
+                  轮次 {roundId}｜{roundTs || "时刻未知"}｜{solve?.工况标题 || ""}（{solve?.工况编号 || ""}）
+                </em>
+              ) : null}
+            </span>
+            <span className="cap-count" data-sample-count={samples.length}>
+              {solve
+                ? `格点抽样 ${samples.length} 点 · 全量渲染 · 与接口位移抽样逐点同值`
+                : "尚未推进"}
+            </span>
           </div>
+          {contextMismatch ? (
+            <div className="context-warn" data-context-warn="true" role="alert">
+              弦册当前选中「{currentCase?.标题}（{caseId}）」，弦床仍属轮次 {roundId} 的「
+              {solve?.工况标题}（{solve?.工况编号}）」旧轮廓。陈旧抽样不得冒充新波形——请点「推进求解」
+              为当前弦生成同轮抽样。
+            </div>
+          ) : null}
           <svg className="wave-svg" viewBox="0 0 640 140" preserveAspectRatio="none">
             <line className="axis" x1="0" y1="70" x2="640" y2="70" />
             {path ? <path d={path} /> : null}
@@ -240,11 +285,23 @@ export default function App() {
         </div>
 
         {samples.length ? (
-          <div className="sample-strip">
-            {samples.slice(0, 12).map((s) => (
-              <div key={s.序号}>
-                #{s.序号}
-                <b>{Number(s.位移).toFixed(4)}</b>
+          <div
+            className="sample-strip"
+            data-round={roundId || ""}
+            data-case={solve?.工况编号 || ""}
+            data-sample-count={samples.length}
+            data-pointwise="exact"
+          >
+            {samples.map((s) => (
+              <div
+                className="sample-cell"
+                key={s.序号}
+                data-序号={s.序号}
+                data-位移={s.位移}
+                data-round={roundId || ""}
+              >
+                <span className="cell-idx">#{s.序号}</span>
+                <b className="cell-val">{String(s.位移)}</b>
               </div>
             ))}
           </div>
@@ -293,6 +350,17 @@ export default function App() {
         />
         <div className="note" style={{ background: "transparent", color: "#93a0b8", borderColor: "#3a7a5c" }}>
           {asan?.安检说明 || "安检未跑。闸列与弦床同轮对照。"}
+        </div>
+        <div
+          className="round-line"
+          data-round-line="true"
+          data-solve-round={roundId || ""}
+          data-asan-round={asan?.轮次 || ""}
+          data-same-round={solve && asan && solve.轮次 && asan.轮次 === solve.轮次 ? "true" : "false"}
+        >
+          同轮对账：求解轮次 {roundId || "—"}
+          {asan ? ` ｜ 安检轮次 ${asan.轮次 || "—"}` : " ｜ 安检未跑"}
+          {solve && asan && solve.轮次 && asan.轮次 === solve.轮次 ? " ｜ 同轮闭合" : ""}
         </div>
       </aside>
 
